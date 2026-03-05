@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { h, Fragment, JSX } from 'preact';
-import { useState, useRef } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import { useIntl } from 'react-intl';
 import { useDispatch } from 'react-redux';
 
@@ -32,6 +32,7 @@ export function Auth() {
   const intl = useIntl();
   const telegramParamsRef = useRef<null | { bot: string; token: string }>(null);
   const emailRef = useRef('');
+  const usernameInputRef = useRef<HTMLInputElement>(null);
   const dispatch = useDispatch();
   const [oauthProviders, formProviders] = getProviders();
 
@@ -42,6 +43,20 @@ export function Auth() {
 
   // Errors
   const [errorMessage, setError] = useErrorMessage();
+
+  useEffect(() => {
+    if (!isDropdownShown) {
+      return;
+    }
+
+    if (view === 'token' || view === 'telegram') {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      usernameInputRef.current?.focus();
+    });
+  }, [isDropdownShown, view]);
 
   function handleClickSingIn(evt: Event) {
     evt.preventDefault();
@@ -323,6 +338,7 @@ export function Auth() {
                     <div className={clsx('auth-row', styles.row)}>
                       <Input
                         className="auth-input-username"
+                        ref={usernameInputRef}
                         required
                         name="username"
                         minLength={3}

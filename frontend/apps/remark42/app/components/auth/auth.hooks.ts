@@ -12,7 +12,7 @@ export function useDropdown(disableClosing?: boolean) {
   const [showDropdown, setShowDropdown] = useState(false);
 
   function toggleDropdownState() {
-    setShowDropdown((s) => !s);
+    setShowDropdown((s: boolean) => !s);
   }
 
   useEffect(() => {
@@ -25,7 +25,11 @@ export function useDropdown(disableClosing?: boolean) {
     function handleMessageFromParent(evt: MessageEvent) {
       const data = parseMessage(evt);
 
-      if (disableClosing && data.clickOutside) {
+      if (!data.clickOutside) {
+        return;
+      }
+
+      if (disableClosing) {
         return;
       }
 
@@ -54,7 +58,7 @@ export function useDropdown(disableClosing?: boolean) {
     window.addEventListener('message', handleMessageFromParent);
 
     return () => {
-      dropdownElement.removeEventListener('click', handleClickInside);
+      dropdownElement.removeEventListener('click', handleClickInside, { capture: true });
       document.removeEventListener('click', handleClickOutside);
       window.removeEventListener('message', handleMessageFromParent);
     };
